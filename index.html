@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>細胞の鼓動: 細胞レベルの戦い</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #1a1a2e;
+      --text-primary: #e0ddd5;
+      --text-secondary: #8a8a9a;
+      --accent: #4a9eff;
+      --accent-dim: #2a5a9a;
+      --gold: #c4a35a;
+      --chapter-border: #2a2a3e;
+      --serif: 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+      --sans: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.95;
+      min-height: 100vh;
+    }
+
+    /* ─── Header ─── */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 100px 20px 80px;
+      background: linear-gradient(180deg, #1a2a4a 0%, #0f1a2f 100%);
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 30%, rgba(120,180,255,0.15) 0%, transparent 70%);
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      text-shadow: 0 2px 20px rgba(100,160,255,0.3);
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .hero-sub {
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      color: #b0c4de;
+      letter-spacing: 0.15em;
+    }
+    .hero-line {
+      width: 60px; height: 1px;
+      background: var(--gold);
+      margin: 28px auto 0;
+    }
+
+    /* ─── Digest Carousel ─── */
+    .carousel-wrap {
+      background: linear-gradient(180deg, #0f1a2f 0%, #0a0e18 100%);
+      padding: 24px 0 20px;
+      overflow: hidden;
+    }
+    .carousel-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 calc((100vw - min(85vw, 600px)) / 2);
+      scrollbar-width: none;
+    }
+    .carousel-track::-webkit-scrollbar { display: none; }
+    .carousel-slide {
+      flex: 0 0 min(85vw, 280px);
+      scroll-snap-align: center;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      transition: transform 0.2s;
+      aspect-ratio: 3/2;
+    }
+    .carousel-slide:active { transform: scale(0.97); }
+    .carousel-slide img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .carousel-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85));
+      padding: 28px 12px 10px;
+      color: #fff;
+      font-size: 0.85rem;
+      font-family: var(--serif);
+      line-height: 1.4;
+    }
+    .carousel-ch {
+      display: inline-block;
+      font-size: 0.7rem;
+      color: var(--gold);
+      margin-right: 6px;
+      font-family: var(--sans);
+      letter-spacing: 0.06em;
+    }
+    .carousel-dots {
+      text-align: center;
+      padding-top: 12px;
+    }
+    .carousel-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      margin: 0 4px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .carousel-dot.active {
+      background: var(--gold);
+      transform: scale(1.3);
+    }
+    @media (min-width: 600px) {
+      .carousel-slide { flex: 0 0 280px; }
+      .carousel-track { padding: 0 calc((100vw - 900px) / 2); gap: 18px; }
+    }
+
+    /* ─── Navigation ─── */
+    .nav-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,15,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--chapter-border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      overflow-x: auto;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+    }
+    .nav-bar .nav-title {
+      color: var(--gold);
+      font-weight: 700;
+      white-space: nowrap;
+      margin-right: 8px;
+    }
+    .nav-bar a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 4px 10px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    .nav-bar a:hover {
+      color: var(--accent);
+      background: rgba(74,158,255,0.1);
+    }
+
+    /* ─── TOC ─── */
+    .toc {
+      max-width: 700px;
+      margin: 60px auto 40px;
+      padding: 0 20px;
+    }
+    .toc h3 {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .toc-item {
+      display: flex; align-items: center; gap: 16px;
+      padding: 14px 18px;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-left: 2px solid var(--chapter-border);
+      transition: all 0.25s;
+      font-family: var(--sans);
+      font-size: 0.95rem;
+    }
+    .toc-item:hover {
+      border-color: var(--accent);
+      background: rgba(74,158,255,0.04);
+      padding-left: 24px;
+    }
+    .toc-num {
+      font-size: 0.75rem;
+      color: var(--accent-dim);
+      font-weight: 700;
+      min-width: 20px;
+    }
+
+    /* ─── Characters ─── */
+    .characters {
+      max-width: 700px;
+      margin: 40px auto 60px;
+      padding: 0 20px;
+    }
+    .characters h3 {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .char-card {
+      background: var(--bg-card);
+      border: 1px solid var(--chapter-border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .char-name {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .char-meta {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .char-meta span {
+      background: rgba(74,158,255,0.1);
+      padding: 1px 8px;
+      border-radius: 4px;
+    }
+    .char-appearance {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 6px;
+      border-left: 2px solid var(--chapter-border);
+      padding-left: 10px;
+    }
+    .char-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ─── Divider ─── */
+    .section-divider {
+      width: 40px; height: 1px;
+      background: var(--chapter-border);
+      margin: 0 auto;
+    }
+
+    /* ─── Chapter ─── */
+    .chapter {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 80px 20px;
+      border-top: 1px solid var(--chapter-border);
+    }
+    .chapter-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .chapter-number {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--accent-dim);
+      display: block;
+      margin-bottom: 8px;
+    }
+    .chapter-title {
+      font-family: var(--serif);
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .chapter-image {
+      margin: 0 -20px 40px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--chapter-border);
+    }
+    .chapter-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+      opacity: 0.92;
+    }
+    .chapter-body p {
+      margin-bottom: 1.2em;
+      text-indent: 1em;
+      text-align: justify;
+    }
+    .chapter-body p:empty {
+      display: none;
+    }
+
+    /* ─── Footer ─── */
+    .footer {
+      text-align: center;
+      padding: 60px 20px;
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--chapter-border);
+    }
+
+    /* ─── Reading mode toggle ─── */
+    .mode-toggle {
+      position: fixed; bottom: 20px; right: 20px; z-index: 200;
+      background: var(--bg-card);
+      border: 1px solid var(--chapter-border);
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      padding: 8px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+
+
+    /* ─── Light mode ─── */
+    body.light {
+      --bg-primary: #f5f0e8;
+      --bg-secondary: #ebe5d9;
+      --bg-card: #fff;
+      --text-primary: #2a2a2a;
+      --text-secondary: #6a6a6a;
+      --chapter-border: #d5cfc3;
+      --accent: #2563eb;
+      --accent-dim: #6b9eff;
+      --gold: #8a6d2b;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 600px) {
+      body { font-size: 15px; }
+      .chapter { padding: 50px 16px; }
+    }
+
+    /* ─── Scroll progress ─── */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; z-index: 200;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      width: 0%;
+      transition: width 0.1s;
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="progress"></div>
+
+  <header class="hero">
+    <h1 class="hero-title">細胞の鼓動: 細胞レベルの戦い</h1>
+    <p class="hero-sub">GENERATED WITH LOCAL AI — LOCAL LLM + STABLE DIFFUSION</p>
+    <div class="hero-line"></div>
+  </header>
+
+  <nav class="nav-bar">
+    <span class="nav-title">目次</span>
+    <a href="#chapter-1">第1章</a><a href="#chapter-2">第2章</a><a href="#chapter-3">第3章</a><a href="#chapter-4">第4章</a><a href="#chapter-5">第5章</a>
+  </nav>
+
+  <div class="toc">
+    <h3>— 目次 —</h3>
+        <a href="#chapter-1" class="toc-item"><span class="toc-num">1</span><span class="toc-label">覚醒の細胞記憶</span></a>
+        <a href="#chapter-2" class="toc-item"><span class="toc-num">2</span><span class="toc-label">敵の細胞起源</span></a>
+        <a href="#chapter-3" class="toc-item"><span class="toc-num">3</span><span class="toc-label">記憶の断片と真実</span></a>
+        <a href="#chapter-4" class="toc-item"><span class="toc-num">4</span><span class="toc-label">細胞の進化と戦い</span></a>
+        <a href="#chapter-5" class="toc-item"><span class="toc-num">5</span><span class="toc-label">新たな境界線</span></a>
+  </div>
+
+  <div class="characters">
+    <h3>— 登場人物 —</h3>
+    <div class="char-grid">
+      <div class="char-card">
+        <div class="char-name">アミール</div>
+        <div class="char-meta"><span>主人公</span><span>28歳</span></div>
+        <div class="char-appearance">錦糸模様の髪は光沢を帯び、瞳は青みがかった虹色。
+身につける細胞スーツは微細な光線が脈打つように輝き、周囲の空気を歪ませる。</div>
+        <div class="char-desc">冷静で分析的、他者への共感力が強い</div>
+      </div>
+      <div class="char-card">
+        <div class="char-name">リナ</div>
+        <div class="char-meta"><span>サブキャラ</span><span>22歳</span></div>
+        <div class="char-appearance">薄紅色の髪をツインテールに結び、肌は若干青白い。
+細胞スーツのデザインは幾何学模様で、発光ラインが流れるように走る。</div>
+        <div class="char-desc">情熱的で直感的、時折衝動的な行動に出る</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <main>
+
+    <section class="chapter" id="chapter-1">
+      <div class="chapter-header">
+        <span class="chapter-number">第1章</span>
+        <h2 class="chapter-title">覚醒の細胞記憶</h2>
+      </div>
+      
+      <div class="chapter-body">
+        <p>第1章　覚醒の細胞記憶  </p>
+
+        <p>冷たい空気が肺の奥まで滲み、目覚めの瞬間、アミールは自身の細胞スーツが異様に輝いていることに気づいた。光は微細な脈打ちを伴い、周囲の空気を歪ませる。天井の蛍光灯は青白く、雨粒がガラスに跳ねる音が聞こえた。床の金属音が静かに鳴り、彼は手を伸ばして触れようとしたが、指は重く感じられた。  </p>
+
+        <p>彼はベッドから這い起きた。スーツの発光ラインが脈打つリズムと連動し、彼の呼吸に応じて青みがかった虹色の光が上下した。肌に触れる空気は乾燥し、唇の端が割れる。記憶は断片的で、自分の名前すら定かでない。彼は手の平でスーツの発光部をなぞり、微細な熱を感じた。  </p>
+
+        <p>廊下には無機質な壁が続き、微かな振動が床を伝わってきた。彼はスーツのコントロールパネルに手をかけ、指紋認証を試みたが、反応はなく、代わりに脳幹ネットワークのアクセス端末から光の閃きが広がった。  </p>
+
+        <p>端末の表面には無数のデータストリームが浮遊し、銀色の糸で繋がっていた。彼は視線を集中させ、スーツの発光パターンと同期させた。光の帯が目の前に展開され、その中に記憶の断片が浮かび上がった。戦闘シーン、赤い光の閃光、相手の細胞スーツが溶解する様子。  </p>
+
+        <p>彼は指先を画面に触れ、データを抽出した。画面は戦闘の3Dモデルを再現し、彼の細胞が異常進化した瞬間を記録していた。スーツの発光が一時的に赤みを帯び、周囲の空気が圧縮されるように歪んだ。  </p>
+
+        <p>記憶の断片は戦闘の詳細を示したが、彼の心は平静を保った。彼はデータを分析し、自らの細胞が戦闘中に突然変異した事実を確認した。スーツの光は再び青白くなり、彼は静かに息を吐いた。  </p>
+
+        <p>ネットワークから離脱する際、光の帯がゆっくりと収縮し、空気の歪みは消えた。彼は廊下を歩き始め、足元のセンサーが反応した。光が足裏を通り、体温を計測するかのように温度が変化した。  </p>
+
+        <p>記憶は断片的だが、彼は次第に自身の存在を意識し始めた。スーツの発光パターンが彼の感情を映し出し、微細な色の変化が彼の内なる変動を示していた。  </p>
+
+        <p>廊下の終わりに、彼は扉を目指した。扉の前に立ち止まり、スーツの光が一瞬、赤みを帯びた。彼はその色の意味を探るように、手をかざした。</p>
+      </div>
+    </section>
+    <section class="chapter" id="chapter-2">
+      <div class="chapter-header">
+        <span class="chapter-number">第2章</span>
+        <h2 class="chapter-title">敵の細胞起源</h2>
+      </div>
+      
+      <div class="chapter-body">
+        <p>第2章　敵の細胞起源</p>
+
+        <p>廊下の照明が断続的に消え、青白い残光がコンクリートの隙間から這い出す。空気は氷のように澄み、排水溝から漂う金属の腐食臭が肺の奥まで届く。Ameerの細胞スーツは微かに脈打ち、青い光が不規則に分岐するたびに、周囲の空気を歪ませる。彼は歩みを緩め、足元の床に散らばったデータチップの断片を拾い集めた。  </p>
+
+        <p>すると、廊下の影から一人の女性が現れた。リナである。薄紅色の髪をツインテールに結び、細胞スーツの幾何学模様が微細な光を放つ。その動きは滑らかで、しかし肩の動作にわずかな不規則性が見える。リナもAmeerの異常な発光に反応し、足を止めた。  </p>
+
+        <p>「あなたも？」リナの声は静かで、しかし指先で細胞スーツの縁をなぞる動作が物語る。  </p>
+        <p>Ameerは頭を下げず、代わりに手のひらをスーツの発光部に当てた。赤い閃光が脳幹ネットワークから流れ込み、戦闘記録が浮かび上がる。リナは瞬時に反応し、自分のスーツの光が赤みを帯びたのを確認した。  </p>
+
+        <p>二人は互いのスーツの異常を指差さない。代わりに、Ameerは廊下の端でリナのスーツの光が突然青みを増すのを目撃した。それは、先ほどの戦闘データで確認した赤い閃光と同じ周波数である。リナも同様にスーツの色変化に気づき、瞬きを二度した。  </p>
+
+        <p>「この光は…敵の細胞起源か？」Ameerの声は低く、しかし指先でデータ端末を叩く速度が上がる。  </p>
+        <p>リナは頷かず、代わりにスーツの光をAmeerの肩に押し付けた。その接触部で、微細な振動が伝わり、二人の細胞が共鳴する。  </p>
+
+        <p>廊下の向こうから、何かが動く。金属音が響き、空気を震わせる。Ameerはリナの手を握り、スーツの光を赤く変化させた。リナもそれに応え、両者の光が交錯して閃光を放つ。  </p>
+
+        <p>その直後、廊下の先に赤い影が現れた。細胞の塊が浮遊し、脳幹ネットワークを侵食する。Ameerとリナは瞬時に位置を入れ替え、スーツの光を相手の細胞に集中させた。  </p>
+
+        <p>戦闘は短く、しかし激しい。赤い閃光が空間を裂き、敵の細胞が消滅する。Ameerはリナの肩に手を置き、共に廊下を駆け抜けた。  </p>
+
+        <p>光が消え、廊下は再び暗闇に包まれる。Ameerはリナを見上げ、スーツの光を青白く安定させた。  </p>
+
+        <p>（続く）</p>
+      </div>
+    </section>
+    <section class="chapter" id="chapter-3">
+      <div class="chapter-header">
+        <span class="chapter-number">第3章</span>
+        <h2 class="chapter-title">記憶の断片と真実</h2>
+      </div>
+      
+      <div class="chapter-body">
+        <p>第3章　記憶の断片と真実</p>
+
+        <p>雨粒が細胞膜を撫でる音が、金属的な冷たさと共に室内に響く。窓辺のライトが、薄汚れたガラスに青い筋を描き、床を滑らかに伝う。外の世界は静寂に包まれ、唯一の音は、古びた機械の唸りだけだ。</p>
+
+        <p>アミールは壁に刻まれた、無数の細胞模様を指でなぞる。その表面は微かに発光し、触れた部分からは熱気が滲み出る。彼は立ち止まり、遠くの通路で聞こえる、リナの声に耳を澄ませる。その声は、まるで水中に沈むかのように、ぼやけて伝わってくる。</p>
+
+        <p>『覚えているか？あの日の光…』</p>
+
+        <p>アミールは壁を離れ、通路へ進む。天井から垂れる光線が、細胞を模したレールを照らし、その先に黒い影が浮かび上がる。空気は冷たく、金属と腐った有機物が交ざった匂いが鼻を突く。彼は足を止め、影に近づく。影は壁に貼り付き、ゆっくりと形を変える。</p>
+
+        <p>その影は実験室の一部だった。ガラスの容器が無数に並び、中には発光する液体が滴る。床には細胞を模した模様が浮き上がり、脈打つように光る。アミールはその模様をなぞり、指先に伝わる微かな振動に気づく。それは、心臓の鼓動と同じ周波数だった。</p>
+
+        <p>通路の端で、金属製のドアが開く。中からはリナの声が聞こえる。</p>
+
+        <p>『これ以上進むと、自分が何者かわからない』</p>
+
+        <p>アミールはドアに手をかけ、開く。中は薄暗く、壁には無数の画面が並ぶ。それぞれに、過去の記憶が映し出される。一つの画面には、自分が実験台に固定され、細胞を抜き取られる様子が。別の画面には、リナと手を繋ぎ、逃げる瞬間が。</p>
+
+        <p>アミールは画面に手を伸ばす。画面は触れた瞬間に、細胞の断片が舞い上がる。その断片は、彼の肌に触れ、微かな熱を伝える。彼は断片を集め、記憶を再構築する。実験体として作られた事実。目的は、細胞を永遠に保存する「永遠の生命」だった。</p>
+
+        <p>画面の一つが点滅し、新たな記憶が表示される。アミールは画面に近づき、画面を押す。画面は割れ、中から細胞の断片が飛び出す。断片は彼の体内に入り込み、脈打つように光る。彼は立ち上がり、廊下を駆け出す。廊下の先には、無数のドアが並ぶ。一つのドアが開き、中からはリナの声が。</p>
+
+        <p>『次の段階へ』</p>
+
+        <p>アミールはドアを開く。中は真っ暗で、空気は重い。彼は周囲を見回し、足音を立てないように歩く。暗闇の中、何かが動く。彼は振り返り、心拍数を上げる。しかし、音はしない。静寂が、彼の心臓を打つ。</p>
+
+        <p>夜風が窓ガラスを叩く。外の世界は、雨粒とネオンの光で揺れる。アミールは足を止め、窓辺に手をかける。指先が触れたガラスは、微かに発光し、彼の体温を吸い込む。彼はため息をつき、窓を閉める。外の世界は、静寂に戻る。</p>
+
+        <p>章末</p>
+      </div>
+    </section>
+    <section class="chapter" id="chapter-4">
+      <div class="chapter-header">
+        <span class="chapter-number">第4章</span>
+        <h2 class="chapter-title">細胞の進化と戦い</h2>
+      </div>
+      
+      <div class="chapter-body">
+        <p>第4章　細胞の進化と戦い</p>
+
+        <p>雨が細胞スーツの表面を滑らせる。青白いネオンが水たまりに割れ、雨粒が光を捉えながら地面に叩きつける。金属の冷たさが肌に伝わり、排水溝の水音が耳にこびりつく。空気は微かにオゾン臭を帯び、遠くで機械の唸りが響く。アミールは足を止め、周囲の細胞スーツが微細な光を放つ。リナのツインテールは雨に濡れ、発光ラインが波打つように揺れていた。</p>
+
+        <p>扉が開く音が、空気を震わせた。コンクリートの床に反響する金属音。廊下の奥には、無数の細胞が浮遊するような光の塊が集積。オレンジと紫の波がゆっくりと蠢き、天井から垂れる水滴が光を屈折させる。アミールのスーツが反応し、指先から微粒子が散り、廊下の壁に吸着。リナは息を呑み、その光景を目で追う。水滴が光に触れるたび、鋭い音が響いた。</p>
+
+        <p>奥の部屋に辿り着くと、巨大な装置が鎮座。円形のプラットフォームに、無数の細胞が浮遊する。銀色の膜が伸び、細胞スーツと同調するように脈打つ。アミールが手を伸ばし、スーツのコントロールパネルに指を触れると、光が閃き、細胞が一斉に動き出した。リナのツインテールから発光ラインが伸び、装置の隙間を縫うように光る。水滴が装置の表面に落ち、光が乱反射する。</p>
+
+        <p>装置の中心に、螺旋を描く光の柱が立ち上がる。細胞がその周囲を取り囲み、青白いエネルギーが渦巻く。アミールの息が荒くなり、手の平に汗が滲む。リナは耳を塞ぎ、金属音が耳に直撃する。光の柱が急上昇し、空間が歪む。細胞スーツの光が一斉に点滅し、周囲の空気が震える。水滴が飛び散り、光の粒子が舞い上がった。</p>
+
+        <p>装置の奥から、生物のような影が現れる。黒い膜が蠢き、光を吸収する。アミールが叫び、スーツの光が増幅。リナは飛び退き、壁に手を叩きつける。影が光に押し戻され、細胞が再編される。装置の光が落ち着き、空気が静かになる。アミールは息を整え、リナの肩に手を置く。雨音が遠くで響き、光の粒子が天井に散り散り。水滴が再び光に触れる音が、耳にこびりつく。</p>
+      </div>
+    </section>
+    <section class="chapter" id="chapter-5">
+      <div class="chapter-header">
+        <span class="chapter-number">第5章</span>
+        <h2 class="chapter-title">新たな境界線</h2>
+      </div>
+      
+      <div class="chapter-body">
+        <p>第5章　新たな境界線</p>
+
+        <p>研究室の空気は冷たく、サーバーの唸りが歯の奥まで響く。壁には細胞の流れるような光が浮かび、オゾンの匂いが金属の腐食を思わせる。アミールとリナは、暗がりに立っている。彼らの細胞スーツは、微細な光線を脈打たせているが、今やそのリズムは乱れていた。床に散らばる破片から、微かな光が漏れ、天井の配管を伝う水滴が静かに鳴る。リナのツインテールの先端が、微細な光の粒子を捉えて輝く。</p>
+
+        <p>モニターが青白い光を放ち、細胞の進化が人類の存続を脅かす図を映し出す。光の流れるラインが乱れ、一部が消え、新たなパターンが形成される。アミールは指で画面をなぞり、指先に伝わる振動が手のひらに震えを残す。リナは一歩後ろに下がり、髪のツインテールを指で整える。光のラインが彼女の首筋を這い、肌に触れる。</p>
+
+        <p>「進化は継承だ」アミールが呟く。声は低く、機械のような冷たさが混じる。「記憶を細胞に移すことで、個性は消える。だが、人類は生き延びる」</p>
+
+        <p>リナは目を閉じ、呼吸を整える。髪の先端が光を吸い込み、一時的に輝きが増す。開けた瞳には、画面の光が映り、涙が光の粒子となって流れる。指先に触れる光が冷たく、指を引き抜くたびに振動が指先から消える。</p>
+
+        <p>アミールは立ち上がり、スーツの光が体を包み込む。光のリズムが速まり、体全体が震える。リナは彼の肩に手を置き、自分の光が彼の光と重なるように動かす。二人の光が交差し、画面の図が変化する。新たな細胞の形が形成され、それが巨大な形に膨張する。</p>
+
+        <p>「覚悟か？」リナが囁く。声は震え、光のラインが彼女の唇を這う。「個性は消える。でも、生きる」</p>
+
+        <p>アミールは画面に手を伸ばし、指を伸ばす。光が指先から放たれ、画面に触れる。図が崩れ、新たな細胞の形が浮かび上がる。それは人類の形を保ちつつ、細胞が無限に分裂する様子を示す。アミールは指を離し、光が手のひらに残る。リナは彼の手を握り、自分の光が彼の光に触れる。</p>
+
+        <p>研究室の光が消え、静寂が広がる。床に散らばる破片から、微かな光が漏れる。二人のスーツの光は、ゆっくりと脈打ち始める。そのリズムは、新たな細胞の鼓動と同調していた。天井の配管から水滴が落ち、音もなく消える。空気は冷たく、オゾンの匂いが残り、光の粒子が漂う。</p>
+
+        <p>光のラインが二人の体を包み込み、新たな細胞の鼓動が始まる。その音は、小さく、しかし確実に、研究室の深くから響き始めた。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>細胞の鼓動: 細胞レベルの戦い</p>
+    <p>Generated locally with Local LLM + Stable Diffusion</p>
+  </footer>
+
+
+  </button>
+
+  <button class="mode-toggle" onclick="toggleMode()">🌗 表示切替</button>
+
+  <script>
+    // Reading mode
+    function toggleMode() {
+      document.body.classList.toggle('light');
+    }
+    if (localStorage.getItem('mode') === 'light') document.body.classList.add('light');
+
+    // Scroll progress
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress').style.width = pct + '%';
+    });
+
+    // === TTS (Web Speech API) ===
+
+    document.querySelectorAll('.chapter').forEach((sec, i) => {
+      const b = sec.querySelector('.chapter-body');
+      const t = sec.querySelector('.chapter-title');
+        title: t ? t.textContent : ('Ch.' + (i+1)),
+        text: b.textContent.trim(), el: sec
+      });
+    });
+
+      if (!synth) { alert('Speech not supported'); return; }
+      const sy = window.scrollY + window.innerHeight / 3;
+      let cl = 0;
+    }
+
+      synth.cancel();
+      ch.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      // Split by Japanese sentence endings for reliable playback
+      const sents = ch.text.match(/[^。！？
+]+[。！？]?/g) || [ch.text];
+      let si = 0;
+
+      function next() {
+        if (si >= sents.length) {
+          return;
+        }
+        const vs = synth.getVoices();
+        const jv = vs.find(v => v.lang && v.lang.startsWith('ja'));
+        if (jv) u.voice = jv;
+        u.onend = () => { si++; next(); };
+        u.onerror = () => { si++; next(); };
+        synth.speak(u);
+      }
+      next();
+    }
+
+      } else {
+      }
+    }
+
+    }
+
+      document.getElementById('ttsSpeedVal').textContent = v + 'x';
+    }
+    if (synth) synth.onvoiceschanged = () => synth.getVoices();
+
+    /* ─── Carousel ─── */
+    (function() {
+      const track = document.getElementById('carouselTrack');
+      if (!track) return;
+      const dots = track.parentElement.querySelectorAll('.carousel-dot');
+      const slides = track.querySelectorAll('.carousel-slide');
+      if (slides.length < 1) return;
+      function updateDots() {
+        const sw = slides[0].offsetWidth + 14;
+        const idx = Math.round(track.scrollLeft / sw);
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      }
+      track.addEventListener('scroll', updateDots, { passive: true });
+      dots.forEach(d => d.addEventListener('click', () => {
+        const sw = slides[0].offsetWidth + 14;
+        track.scrollTo({ left: parseInt(d.dataset.idx) * sw, behavior: 'smooth' });
+      }));
+      let paused = false, timer = setInterval(() => {
+        if (paused) return;
+        const sw = slides[0].offsetWidth + 14;
+        const mx = track.scrollWidth - track.clientWidth;
+        const nx = track.scrollLeft + sw;
+        track.scrollTo({ left: nx > mx ? 0 : nx, behavior: 'smooth' });
+      }, 4000);
+      track.addEventListener('touchstart', () => { paused = true; clearInterval(timer); }, { passive: true });
+      track.addEventListener('touchend', () => {
+        paused = false;
+        timer = setInterval(() => {
+          if (paused) return;
+          const sw = slides[0].offsetWidth + 14;
+          const mx = track.scrollWidth - track.clientWidth;
+          const nx = track.scrollLeft + sw;
+          track.scrollTo({ left: nx > mx ? 0 : nx, behavior: 'smooth' });
+        }, 4000);
+      }, { passive: true });
+    })();
+
+  </script>
+</body>
+</html>
